@@ -1960,6 +1960,20 @@ data but the command itself will continue uninterrupted.
 
 > Note: The file will be written to regardless of your opt-out status.
 
+### `only-allowed-options`
+
+By default the CLI prints a warning for every option it does not know, ignores
+the option and runs the command. Pass `--only-allowed-options` to fail instead,
+before anything runs, so that a mistyped option is not silently dropped in scripts
+and pipelines:
+
+```console
+$ cdk diff --only-allowed-options --no-such-flag
+```
+
+To turn this on for every command in an environment, set
+`CDK_ONLY_ALLOWED_OPTIONS=true`. This setting cannot be set in `cdk.json`.
+
 ## Notices
 
 CDK Notices are important messages regarding security vulnerabilities, regressions, and usage of unsupported

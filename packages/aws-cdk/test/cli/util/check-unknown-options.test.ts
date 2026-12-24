@@ -1,3 +1,4 @@
+import { parseCommandLineArguments } from '../../../lib/cli/parse-command-line-arguments';
 import { findUnknownOptions } from '../../../lib/cli/util/check-unknown-options';
 
 describe('findUnknownOptions', () => {
@@ -100,6 +101,30 @@ describe('findUnknownOptions', () => {
       delete process.env.CDK_INTEG_ATMOSPHERE_POOL;
       delete process.env.CDK_MAJOR_VERSION;
     }
+  });
+
+  // yargs reads any variable starting with CDK, and camelCases and nests the rest of its name
+  test.each(['CDK_STAGE_2', 'CDK_E2E_TEST', 'CDKTF_HOME_DIR', 'CDK_TEAM__NAME'])('does not report the key yargs creates for %s', async (name) => {
+    process.env[name] = 'x';
+    try {
+      expect(findUnknownOptions(await parseCommandLineArguments(['deploy']))).toEqual([]);
+    } finally {
+      delete process.env[name];
+    }
+  });
+
+  test('reports a typed option that only resembles an env var', async () => {
+    process.env.CDK_STAGE_2 = 'x';
+    try {
+      expect(findUnknownOptions(await parseCommandLineArguments(['deploy', '--stage-2=y']))).toEqual(['stage-2']);
+    } finally {
+      delete process.env.CDK_STAGE_2;
+    }
+  });
+
+  // none of these is a copy yargs made of another option
+  test.each(['retry-2', 'Role-Arn', 'Foo-Bar', 'strict-'])('reports --%s once', async (option) => {
+    expect(findUnknownOptions(await parseCommandLineArguments(['deploy', `--${option}=x`]))).toEqual([option]);
   });
 
   test('resolves command aliases to canonical names (e.g. ls -> list)', () => {

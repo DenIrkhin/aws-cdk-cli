@@ -150,6 +150,11 @@
       "alias": "y",
       "desc": "Automatically answer interactive prompts with the recommended response. This includes confirming actions.",
       "default": false
+    },
+    "only-allowed-options": {
+      "type": "boolean",
+      "desc": "Fail on unknown options instead of ignoring them with a warning",
+      "default": false
     }
   },
   "commands": {

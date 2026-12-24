@@ -184,6 +184,11 @@ export function parseCommandLineArguments(args: Array<string>): any {
       alias: 'y',
       desc: 'Automatically answer interactive prompts with the recommended response. This includes confirming actions.',
     })
+    .option('only-allowed-options', {
+      default: false,
+      type: 'boolean',
+      desc: 'Fail on unknown options instead of ignoring them with a warning',
+    })
     .command(['list [STACKS..]', 'ls [STACKS..]'], 'Lists all stacks in the app', (yargs: Argv) =>
       yargs
         .option('long', {

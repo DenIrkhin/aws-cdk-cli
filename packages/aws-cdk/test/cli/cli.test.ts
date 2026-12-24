@@ -971,3 +971,37 @@ describe('allowChange', () => {
     expect(diffSpy).not.toHaveBeenCalled();
   });
 });
+
+describe('--only-allowed-options', () => {
+  const { parseCommandLineArguments: realParse } = jest.requireActual('../../lib/cli/parse-command-line-arguments');
+  let diffSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(parseCommandLineArguments).mockImplementationOnce(realParse);
+    diffSpy = jest.spyOn(cdkToolkitModule.CdkToolkit.prototype, 'diff').mockResolvedValue(0);
+  });
+
+  afterEach(() => {
+    diffSpy.mockRestore();
+  });
+
+  test('fails on unknown options, naming each one once, without running the command', async () => {
+    await expect(exec(['diff', '--only-allowed-options', '--no-such-flag', '--also-unknown=1', '-z']))
+      .rejects.toThrow('unknown option(s): --no-such-flag, --also-unknown, -z.');
+
+    expect(diffSpy).not.toHaveBeenCalled();
+  });
+
+  test('runs the command when every option is known', async () => {
+    await exec(['diff', '--only-allowed-options', '--no-lookups']);
+
+    expect(diffSpy).toHaveBeenCalled();
+  });
+
+  test('unknown options do not fail the command by default', async () => {
+    await exec(['diff', '--no-such-flag']);
+
+    expect(diffSpy).toHaveBeenCalled();
+  });
+});

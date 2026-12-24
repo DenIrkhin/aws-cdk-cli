@@ -111,7 +111,16 @@ export async function exec(args: string[], synthesizer?: Synthesizer): Promise<n
 
   const unknownOptions = findUnknownOptions(argv);
   if (unknownOptions.length > 0) {
-    const formatted = unknownOptions.map((o) => `--${o}`).join(', ');
+    const formatted = unknownOptions.map((o) => {
+      // yargs turns an unknown `--no-foo` into `foo: false`, so put the prefix back
+      if (argv[o] === false) {
+        return `--no-${o}`;
+      }
+      return o.length === 1 ? `-${o}` : `--${o}`;
+    }).join(', ');
+    if (argv.onlyAllowedOptions) {
+      throw new ToolkitError('UnknownOptions', `unknown option(s): ${formatted}. Run 'cdk --help' to see available options`);
+    }
     await ioHost.defaults.warn(`Unknown option(s): ${formatted}. These will be ignored. Run 'cdk --help' to see available options.`);
   }
 
