@@ -40,6 +40,7 @@ describe('yargs', () => {
         notices: undefined,
         output: undefined,
         yes: false,
+        onlyAllowedOptions: false,
       },
       deploy: {
         STACKS: undefined,
@@ -195,6 +196,25 @@ describe('yargs', () => {
 
     expect(input.json).toBe(true);
     expect(convertYargsToUserInput(input).globalOptions).not.toHaveProperty('json');
+  });
+});
+
+describe('--only-allowed-options', () => {
+  test('is off by default', async () => {
+    const input = await parseCommandLineArguments(['diff']);
+
+    expect(input.onlyAllowedOptions).toBe(false);
+  });
+
+  test('can be turned on with the CDK_ONLY_ALLOWED_OPTIONS environment variable', async () => {
+    process.env.CDK_ONLY_ALLOWED_OPTIONS = 'true';
+    try {
+      const input = await parseCommandLineArguments(['diff']);
+
+      expect(input.onlyAllowedOptions).toBe(true);
+    } finally {
+      delete process.env.CDK_ONLY_ALLOWED_OPTIONS;
+    }
   });
 });
 

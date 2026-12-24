@@ -1,4 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/no-require-imports
+const camelCase = require('camelcase');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const config = require('../cli-type-registry.json');
 
 /**
@@ -65,9 +67,13 @@ export function findUnknownOptions(argv: any): string[] {
     ? new Set([positionalArgRaw, positionalArgRaw.toLowerCase()])
     : new Set<string>();
 
+  // yargs also adds a camelCase copy of every dashed option, report the option only once
+  const camelCaseCopies = new Set(Object.keys(argv).filter((key) => key.includes('-')).map((key) => camelCase(key)));
+
   const unknown: string[] = [];
   for (const key of Object.keys(argv)) {
-    if (argv[key] === undefined) {
+    const isCopy = !key.includes('-') && camelCaseCopies.has(key);
+    if (argv[key] === undefined || isCopy) {
       continue;
     }
     if (yargsInternals.has(key) || positionalArgs.has(key)) {
@@ -94,11 +100,12 @@ function kebabToCamel(str: string): string {
 }
 
 /**
- * Checks whether a camelCase argv key was injected by yargs' .env(PREFIX)
- * feature. yargs converts PREFIX_FOO_BAR env vars into camelCase keys
- * (fooBar). We reverse the mapping and check if the env var exists.
+ * Checks whether an argv key was injected by yargs' .env(PREFIX) feature.
+ * yargs reads every variable that starts with PREFIX, with or without an
+ * underscore, and nests at `__`: CDKTF_HOME_DIR becomes tfHomeDir and
+ * CDK_TEAM__NAME becomes team.
  */
 function isFromEnvPrefix(key: string, prefix: string): boolean {
-  const screamingSnake = key.replace(/[A-Z]/g, (m) => `_${m}`).toUpperCase();
-  return process.env[`${prefix}_${screamingSnake}`] !== undefined;
+  return Object.keys(process.env).some((name) =>
+    name.startsWith(prefix) && camelCase(name.split('__')[0].slice(prefix.length)) === key);
 }

@@ -39,6 +39,7 @@ export function convertYargsToUserInput(args: any): UserInput {
     unstable: args.unstable,
     telemetryFile: args.telemetryFile,
     yes: args.yes,
+    onlyAllowedOptions: args.onlyAllowedOptions,
   };
   let commandOptions;
   switch (args._[0] as Command) {
@@ -425,6 +426,7 @@ export function convertConfigToUserInput(config: any): UserInput {
     unstable: config.unstable,
     telemetryFile: config.telemetryFile,
     yes: config.yes,
+    onlyAllowedOptions: config.onlyAllowedOptions,
   };
   const listOptions = {
     long: config.list?.long,

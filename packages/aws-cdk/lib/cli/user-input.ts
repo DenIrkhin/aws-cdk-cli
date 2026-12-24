@@ -385,6 +385,13 @@ export interface GlobalOptions {
    * @default - false
    */
   readonly yes?: boolean;
+
+  /**
+   * Fail on unknown options instead of ignoring them with a warning
+   *
+   * @default - false
+   */
+  readonly onlyAllowedOptions?: boolean;
 }
 
 /**
